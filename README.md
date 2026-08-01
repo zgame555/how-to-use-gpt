@@ -116,6 +116,31 @@ Luna   = ทำตามโจทย์ที่ชัด ซ้ำได้ ว
 4. **คำตอบที่ดีนิยามได้ชัดและงานทำซ้ำจำนวนมากไหม?** → ทดลอง Luna
 5. **มี eval ยืนยันว่ารุ่นเล็กผ่านเกณฑ์หรือยัง?** ถ้ายัง → อย่าลดรุ่นเพราะความรู้สึก
 
+### Flow เลือกโมเดล
+
+```mermaid
+flowchart TD
+    A["เริ่มจากงานจริง"] --> B{"พลาดแล้วเสียหายสูงไหม?"}
+    B -- "ใช่" --> S["GPT-5.6 Sol<br/>เริ่ม medium หรือ high"]
+    B -- "ไม่ใช่" --> C{"โจทย์กำกวม<br/>หรือต้องตัดสินใจหลายชั้นไหม?"}
+    C -- "ใช่" --> S
+    C -- "ไม่ใช่" --> D{"ต้อง reasoning<br/>อ่านบริบท หรือใช้ tools ไหม?"}
+    D -- "ใช่" --> T["GPT-5.6 Terra<br/>เริ่ม medium"]
+    D -- "ไม่ใช่" --> E{"งานชัด ซ้ำ<br/>และตรวจอัตโนมัติได้ไหม?"}
+    E -- "ใช่" --> L["GPT-5.6 Luna<br/>เริ่ม low หรือ medium"]
+    E -- "ไม่แน่ใจ" --> T
+
+    S --> V["รัน eval และ validation"]
+    T --> V
+    L --> V
+    V --> P{"ผ่าน accuracy target ไหม?"}
+    P -- "ผ่าน" --> X["ใช้งานและ monitor"]
+    P -- "ไม่ผ่าน" --> U["ปรับ prompt/context/tools<br/>เพิ่ม effort หรือขึ้นรุ่น"]
+    U --> V
+```
+
+อ่านจากบนลงล่าง: **ความเสียหายและความกำกวม** เป็นตัวเลือก Sol, **งานทั่วไปที่ต้องคิดและใช้เครื่องมือ** เป็นพื้นที่ของ Terra, ส่วน Luna ต้องมีทั้งโจทย์ชัดและวิธีตรวจผล หลังเลือกแล้วทุกเส้นทางยังต้องผ่าน eval ไม่ใช่จบที่ model picker
+
 ### Decision table
 
 | ลักษณะงาน | เริ่มที่ | Reasoning เริ่มต้น | เหตุผล |
@@ -420,6 +445,23 @@ response = client.responses.create(
 
 ### งานแบบ interactive / Codex
 
+```mermaid
+flowchart TD
+    A["1. Define<br/>outcome · constraints · invariants"] --> B["2. Explore<br/>อ่านเส้นทางจริงและเก็บหลักฐาน"]
+    B --> C["3. Plan<br/>เลือกแนวทางและ trade-off"]
+    C --> D["4. Execute<br/>ทำ diff เล็กที่ตรวจได้"]
+    D --> E["5. Verify<br/>test · lint · typecheck · build · preview"]
+    E --> F{"ผ่านการตรวจไหม?"}
+    F -- "ไม่ผ่าน" --> G["วินิจฉัย failure จากหลักฐาน<br/>ไม่ patch แบบเดา"]
+    G --> B
+    F -- "ผ่าน" --> H["6. Review<br/>ตรวจ diff รวมและความเสี่ยง"]
+    H --> I{"เกณฑ์เสร็จครบไหม?"}
+    I -- "ยัง" --> C
+    I -- "ครบ" --> J["ส่งมอบพร้อมผลตรวจ<br/>และข้อจำกัดที่ยังเหลือ"]
+```
+
+ตำแหน่งของโมเดลใน flow นี้ไม่ตายตัว: Sol เหมาะกับ Define/Plan/critical review, Terra เหมาะกับ implementation ส่วนใหญ่ และ Terra/Luna subagents ช่วย Explore หรือทำงานซ้ำที่ขนานได้ เครื่องมืออย่าง test และ compiler เป็นผู้ตัดสินเส้น Verify
+
 ```text
 1. Define    กำหนด outcome, constraints, invariants และวิธีตรวจ
 2. Explore   อ่านเส้นทางจริงและหา evidence ก่อนแก้
@@ -668,6 +710,39 @@ Review   Sol high       ตรวจ behavior, compatibility และ diff ร�
 
 ระบบที่ดีไม่ใช่ `if prompt contains "hard": use Sol` แต่ route จากประเภทงาน ความเสี่ยง และผล eval
 
+### Flow ของ production router
+
+```mermaid
+flowchart TD
+    A["Request เข้า business flow"] --> B{"Workload ที่ระบบรู้ล่วงหน้า"}
+    B -- "critical / high-impact" --> S["Sol + high reasoning"]
+    B -- "general" --> T["Terra + medium reasoning"]
+    B -- "clear / repeatable" --> L["Luna + low reasoning"]
+
+    S --> M["Responses API + tools"]
+    T --> M
+    L --> M
+    M --> O["Model output"]
+    O --> V1{"Schema ผ่านไหม?"}
+    V1 -- "ไม่ผ่าน" --> R{"เพิ่ม effort<br/>หรือมีรุ่นที่สูงกว่าไหม?"}
+    V1 -- "ผ่าน" --> V2{"Business rules ผ่านไหม?"}
+    V2 -- "ไม่ผ่าน" --> R
+    V2 -- "ผ่าน" --> V3{"Source/tool verification ผ่านไหม?"}
+    V3 -- "ไม่ผ่าน" --> R
+
+    R -- "มี" --> U["Retry ด้วย policy ที่แรงขึ้น"]
+    U --> M
+    R -- "ไม่มี หรือ retry ครบ" --> H["Human review / safe failure"]
+
+    V3 -- "ผ่าน" --> E{"มี side effect<br/>หรือผลกระทบสูงไหม?"}
+    E -- "ไม่มี" --> Z["คืนผลลัพธ์"]
+    E -- "มี" --> Q{"Human approval ผ่านไหม?"}
+    Q -- "ผ่าน" --> Y["Execute แบบ idempotent<br/>และบันทึก audit log"]
+    Q -- "ไม่ผ่าน" --> H
+```
+
+flow นี้แยก **การสร้างคำตอบ** ออกจาก **การยอมรับคำตอบและลงมือ** รุ่นที่ใหญ่ขึ้นเป็นเพียง fallback หนึ่งชั้น ส่วน schema, business rules, source verification และ human approval เป็นคนละชั้นที่ห้ามข้าม
+
 ### 9.1 เริ่มด้วย routing แบบง่าย
 
 ```python
@@ -763,6 +838,30 @@ Accept | Retry stronger | Human review
 ---
 
 ## 10. วัดคุณภาพด้วย evals
+
+### Flow จากคุณภาพไปสู่ต้นทุนที่เหมาะสม
+
+```mermaid
+flowchart TD
+    A["กำหนด accuracy target<br/>และต้นทุนของความผิดพลาด"] --> B["สร้าง eval set จากงานจริง<br/>รวม edge และ high-impact cases"]
+    B --> C["สร้าง baseline<br/>Sol + effort ที่เพียงพอ"]
+    C --> D["ทดสอบ Terra<br/>ด้วย prompt/tools ชุดเดิม"]
+    D --> E{"Terra ผ่าน target ไหม?"}
+    E -- "ไม่ผ่าน" --> F["ปรับ prompt · context · retrieval · tools<br/>หรือคง Sol สำหรับ workload นี้"]
+    F --> B
+    E -- "ผ่าน" --> G["ทดลอง effort ที่ต่ำลง<br/>และ Luna เมื่อโจทย์ชัด"]
+    G --> H{"ตัวเลือกที่ถูกกว่ายังผ่านไหม?"}
+    H -- "ผ่าน" --> I["เลือกตัวเลือกที่ถูกและเร็วที่สุด<br/>ที่ยังผ่าน target"]
+    H -- "ไม่ผ่าน" --> J["เลือก Terra<br/>หรือ policy ก่อนหน้า"]
+    I --> K["Deploy + monitor<br/>quality · latency · cost per success"]
+    J --> K
+    K --> L{"พบ failure สำคัญไหม?"}
+    L -- "ไม่พบ" --> K
+    L -- "พบ" --> M["เพิ่ม failure เป็น regression case"]
+    M --> B
+```
+
+ลูกศรย้อนกลับคือส่วนสำคัญที่สุด: production failure ต้องกลายเป็น regression case แล้วกลับมาทดสอบทุก model/prompt change รอบถัดไป
 
 ### 10.1 อย่าเริ่มจาก benchmark ทั่วไป
 
