@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+  <title id="title">GPT model routing by risk</title>
+  <desc id="desc">A flow from risk class to Sol, Terra, or Luna, followed by an evaluation gate and an accept or retry decision.</desc>
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#2b4b54" stroke-width="1" opacity=".48"/>
+    </pattern>
+    <marker id="arrow-model" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#b7d76b"/>
+    </marker>
+    <style>
+      .mono{font:11px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+      .label{font:600 16px 'IBM Plex Sans Thai',sans-serif}
+      .small{font:12px 'IBM Plex Sans Thai',sans-serif}
+    </style>
+  </defs>
+  <rect width="900" height="360" fill="#152832"/>
+  <rect width="900" height="360" fill="url(#grid)"/>
+  <text x="34" y="38" fill="#9bb1af" class="mono">FIG. 01 / ROUTE BY RISK</text>
+  <text x="866" y="38" text-anchor="end" fill="#b7d76b" class="mono">GPT-5.6</text>
+
+  <rect x="34" y="106" width="151" height="96" rx="2" fill="#203943" stroke="#527075"/>
+  <text x="52" y="132" fill="#ec654d" class="mono">01</text>
+  <text x="52" y="160" fill="#f2f5ed" class="label">Risk class</text>
+  <text x="52" y="182" fill="#9bb1af" class="small">critical · general · repeat</text>
+
+  <path d="M185 154H248" fill="none" stroke="#b7d76b" stroke-width="2" marker-end="url(#arrow-model)"/>
+  <text x="216" y="136" text-anchor="middle" fill="#9bb1af" class="mono">route</text>
+
+  <path d="M248 154V79H300M248 154H300M248 154V229H300" fill="none" stroke="#527075" stroke-width="2"/>
+  <circle cx="248" cy="154" r="5" fill="#ec654d"/>
+
+  <rect x="300" y="42" width="163" height="75" rx="2" fill="#372b30" stroke="#ec654d" stroke-width="2"/>
+  <text x="320" y="67" fill="#ec654d" class="mono">HIGH IMPACT</text>
+  <text x="320" y="92" fill="#fff3e7" class="label">Sol</text>
+  <text x="377" y="92" fill="#ffb09b" class="small">judgment</text>
+
+  <rect x="300" y="117" width="163" height="75" rx="2" fill="#203f46" stroke="#36aebc" stroke-width="2"/>
+  <text x="320" y="142" fill="#8fd5d5" class="mono">GENERAL WORK</text>
+  <text x="320" y="167" fill="#eff7f0" class="label">Terra</text>
+  <text x="391" y="167" fill="#9fc9c9" class="small">balance</text>
+
+  <rect x="300" y="192" width="163" height="75" rx="2" fill="#33412e" stroke="#b7d76b" stroke-width="2"/>
+  <text x="320" y="217" fill="#d4ed8b" class="mono">REPEATABLE</text>
+  <text x="320" y="242" fill="#f0f5e8" class="label">Luna</text>
+  <text x="392" y="242" fill="#bfd889" class="small">volume</text>
+
+  <path d="M463 79H501M463 154H501M463 229H501" fill="none" stroke="#527075" stroke-width="2"/>
+  <path d="M501 79V229" fill="none" stroke="#527075" stroke-width="2"/>
+  <path d="M501 154H540" fill="none" stroke="#b7d76b" stroke-width="2" marker-end="url(#arrow-model)"/>
+
+  <rect x="540" y="106" width="150" height="96" rx="2" fill="#203943" stroke="#b7d76b"/>
+  <text x="558" y="132" fill="#b7d76b" class="mono">04</text>
+  <text x="558" y="160" fill="#f2f5ed" class="label">Evaluate</text>
+  <text x="558" y="182" fill="#9bb1af" class="small">schema · rule · source</text>
+
+  <path d="M690 154H742" fill="none" stroke="#b7d76b" stroke-width="2" marker-end="url(#arrow-model)"/>
+  <text x="716" y="136" text-anchor="middle" fill="#9bb1af" class="mono">gate</text>
+
+  <rect x="742" y="82" width="124" height="57" rx="2" fill="#33412e" stroke="#b7d76b"/>
+  <text x="762" y="108" fill="#d4ed8b" class="mono">PASS</text>
+  <text x="762" y="128" fill="#f0f5e8" class="small">accept / ship</text>
+  <rect x="742" y="169" width="124" height="57" rx="2" fill="#372b30" stroke="#ec654d"/>
+  <text x="762" y="195" fill="#ffae98" class="mono">FAIL</text>
+  <text x="762" y="215" fill="#fff3e7" class="small">retry / review</text>
+  <path d="M804 154V169" fill="none" stroke="#527075" stroke-width="2"/>
+  <path d="M742 198H704V270H406V267" fill="none" stroke="#ec654d" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#arrow-model)"/>
+  <text x="573" y="290" text-anchor="middle" fill="#ffad96" class="mono">failure becomes the next eval case</text>
+</svg>

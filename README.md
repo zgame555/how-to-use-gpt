@@ -1,14 +1,37 @@
 # เลือกและใช้ GPT ให้เต็มประสิทธิภาพ
 
-> **หลักเดียวที่ต้องจำ:** เริ่มจากคุณภาพที่งานต้องการ แล้วค่อยลดต้นทุนและเวลา
+> **หลักเดียวที่ต้องจำ:** เลือกด้วยความเสี่ยงและหลักฐาน ไม่ใช่ชื่อรุ่น
 >
-> ใช้รุ่นที่เก่งที่สุดสร้าง baseline → วัดด้วยงานจริง → ลดรุ่นหรือ effort เมื่อผลยังผ่านเกณฑ์
+> **งานโต้ตอบ:** เริ่ม Terra เมื่องานทั่วไปและขอบเขตชัด, ขึ้น Sol เมื่อกำกวมหรือเสียหายสูง, ทดลอง Luna เมื่องานซ้ำและตรวจอัตโนมัติได้
+>
+> **ระบบ production:** ใช้ Sol สร้าง quality baseline → วัดด้วยงานจริง → ลดรุ่นหรือ effort เมื่อผลยังผ่านเกณฑ์
 
 คู่มือนี้อธิบายการเลือก **GPT-5.6 Sol / Terra / Luna** สำหรับ ChatGPT, Codex และ OpenAI API โดยเน้นงานพัฒนา software และงานวิชาชีพที่ต้องแลกกันระหว่างคุณภาพ ความเร็ว และต้นทุน
 
 ได้แรงบันดาลใจด้านโครงเรื่องจาก [zgame555/how-to-use-claude](https://github.com/zgame555/how-to-use-claude) แต่เขียนเนื้อหา ตัวอย่าง และข้อแนะนำใหม่สำหรับระบบของ OpenAI โดยอ้างอิงเอกสารทางการ ไม่ได้สมมติว่าโมเดลหรือฟีเจอร์ของสองค่ายเทียบกันแบบหนึ่งต่อหนึ่ง
 
-ข้อมูลรุ่นและราคาอัปเดตล่าสุด: **2 สิงหาคม 2026** — ชื่อรุ่น ราคา availability และ UI เปลี่ยนได้เสมอ โปรดตรวจ [Model catalog](https://developers.openai.com/api/docs/models), [Model guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6) และ [Pricing](https://developers.openai.com/api/docs/pricing) ก่อนนำตัวเลขไปใช้ตัดสินใจทางธุรกิจ
+ข้อมูลรุ่นและราคาอัปเดตล่าสุด: **2 สิงหาคม 2026** — ชื่อรุ่น ราคา availability และ UI เปลี่ยนได้เสมอ โปรดตรวจ [Model catalog](https://developers.openai.com/api/docs/models), [Model guidance](https://developers.openai.com/api/docs/guides/model-guidance?model=gpt-5.6) และ [Pricing](https://developers.openai.com/api/docs/pricing) ก่อนนำตัวเลขไปใช้ตัดสินใจทางธุรกิจ
+
+## เปิดใช้งาน Field Guide แบบ interactive
+
+ถ้าต้องการเห็นภาพรวมก่อนอ่านรายละเอียด ให้เปิด [GPT Field Guide](./index.html) ซึ่งเป็นหน้าเว็บ static ที่ออกแบบเป็นแผนที่การตัดสินใจในสไตล์ ChatGPT workspace: canvas สีเรียบ, sidebar แบบ conversation history, green action accent, model picker, reading progress, สารบัญที่ติดตามตำแหน่ง, ปุ่มคัดลอกตัวอย่าง และโหมดกลางคืน
+
+```bash
+python3 -m http.server 8000
+# แล้วเปิด http://127.0.0.1:8000/
+```
+
+หน้าเว็บเหมาะสำหรับการไล่ flow ตั้งแต่ `risk → model → evidence → approval`; README ฉบับนี้เป็นแหล่งรายละเอียดสำหรับ API, eval, cost, safety และตัวอย่างที่นำไปใช้ต่อได้
+
+### ทางลัดสำหรับผู้อ่าน
+
+| ถ้าต้องการ | เริ่มอ่านที่ |
+|---|---|
+| เลือกโมเดลให้จบเร็ว | [เลือกโมเดลภายใน 30 วินาที](#3-เลือกโมเดลภายใน-30-วินาที) |
+| ตั้งค่า ChatGPT/Codex/API | [สลับโมเดลและ reasoning](#4-สลับโมเดลและ-reasoning-อย่างไร) |
+| ออกแบบระบบ API ที่ route หลายรุ่น | [Production routing](#9-ออกแบบระบบ-routing-สำหรับ-api) และ [evals](#10-วัดคุณภาพด้วย-evals) |
+| ประเมินและลดค่าใช้จ่าย | [คำนวณและลดต้นทุน](#11-คำนวณและลดต้นทุน) |
+| วาง guardrail สำหรับงานสำคัญ | [กฎสำหรับงานเสี่ยงสูง](#14-กฎสำหรับงานเสี่ยงสูง) |
 
 ---
 
@@ -67,11 +90,13 @@ GPT-5.6 ใช้ชื่อ **Sol / Terra / Luna** แทนแนวคิด
 
 ### ความสามารถและขนาดบริบท
 
-| โมเดล | Context window | Max output | Text | Image input | Reasoning | Function calling / Structured outputs |
-|---|---:|---:|---|---|---|---|
-| GPT-5.6 Sol | 1,050,000 | 128,000 | เข้า/ออก | รองรับ | รองรับ | รองรับ |
-| GPT-5.6 Terra | 1,050,000 | 128,000 | เข้า/ออก | รองรับ | รองรับ | รองรับ |
-| GPT-5.6 Luna | 1,050,000 | 128,000 | เข้า/ออก | รองรับ | รองรับ | รองรับ |
+| โมเดล | Context window | Max input | Max output | Text | Image input | Reasoning | Function calling / Structured outputs |
+|---|---:|---:|---:|---|---|---|---|
+| GPT-5.6 Sol | 1,050,000 | 922,000 | 128,000 | เข้า/ออก | รองรับ | รองรับ | รองรับ |
+| GPT-5.6 Terra | 1,050,000 | 922,000 | 128,000 | เข้า/ออก | รองรับ | รองรับ | รองรับ |
+| GPT-5.6 Luna | 1,050,000 | 922,000 | 128,000 | เข้า/ออก | รองรับ | รองรับ | รองรับ |
+
+`Context window` คือเพดานรวมของ input และ output ไม่ใช่โควตา input 1,050,000 tokens บวก output อีก 128,000 tokens ดังนั้น request หนึ่งรับ input ได้สูงสุด 922,000 tokens เมื่อกันพื้นที่ output เต็มเพดาน
 
 ทั้งสามรุ่นรองรับ tools หลักผ่าน Responses API เช่น web search, file search, code interpreter, hosted shell, apply patch, computer use และ MCP ตาม model catalog ปัจจุบัน แต่ **การรองรับเครื่องมือไม่ได้แปลว่าคุณภาพเท่ากัน** งาน agentic ที่ต้องวางแผนและฟื้นตัวจากความผิดพลาดยังได้ประโยชน์จาก Sol/Terra มากกว่า
 
@@ -162,7 +187,7 @@ flowchart TD
 4. ทดลองรุ่นที่ถูกและเร็วกว่า
 5. ลดรุ่นเมื่อยังรักษา accuracy target ได้เท่านั้น
 
-ดังนั้น “Terra เป็น default ที่คุ้ม” เป็น heuristic ที่ดีสำหรับคนทำงานโต้ตอบ แต่ระบบ production ควรพิสูจน์ด้วย eval ไม่ใช่เลือกจากตารางเพียงอย่างเดียว
+ดังนั้น “Terra เป็น default ที่คุ้ม” เป็น heuristic ที่ดีสำหรับงานโต้ตอบที่ขอบเขตชัด ถ้ายังไม่แน่ใจว่าโจทย์ซับซ้อนเพียงใดให้เริ่ม Sol ส่วนระบบ production ควรพิสูจน์ด้วย eval ไม่ใช่เลือกจากตารางเพียงอย่างเดียว
 
 ---
 
@@ -297,6 +322,8 @@ console.log(response.output_text);
 ```
 
 OpenAI แนะนำ Responses API สำหรับ reasoning, tool calling และ multi-turn workflows แม้ Chat Completions ยังรองรับอยู่
+
+> **Compatibility ที่ต้องระวัง:** สำหรับ GPT-5.6 การใช้ function tools ผ่าน Chat Completions รองรับเฉพาะ effective reasoning ระดับ `none` เท่านั้น และค่า default ของ GPT-5.6 คือ `medium` หากจำเป็นต้องใช้ Chat Completions ต่อ ให้ตั้ง `reasoning_effort: "none"` อย่างชัดเจน; หากต้องการทั้ง reasoning และ tools ให้ใช้ Responses API
 
 ### 4.6 Pro mode — ไม่ใช่ model ID ใหม่
 
@@ -1205,7 +1232,8 @@ response = client.responses.create(
 
 ข้อมูลเชิงผลิตภัณฑ์ในคู่มือนี้อ้างอิงเอกสาร OpenAI โดยตรง:
 
-- [GPT-5.6 model guidance](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6)
+- [GPT-5.6 model guidance](https://developers.openai.com/api/docs/guides/model-guidance?model=gpt-5.6)
+- [Upgrading to GPT-5.6 Sol](https://developers.openai.com/api/docs/guides/upgrading-to-gpt-5p6-sol)
 - [Model selection](https://developers.openai.com/api/docs/guides/model-selection)
 - [GPT-5.6 Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol)
 - [GPT-5.6 Terra](https://developers.openai.com/api/docs/models/gpt-5.6-terra)
@@ -1225,10 +1253,10 @@ response = client.responses.create(
 
 ### วิธีดูแลคู่มือนี้เมื่อมีรุ่นใหม่
 
-1. ตรวจ model guidance และ model catalog
-2. อัปเดต alias, IDs, context, output limit และ modalities
+1. ตรวจ model guidance, upgrade guide และ model catalog
+2. อัปเดต alias, IDs, context window, max input/output และ modalities
 3. อัปเดตราคา Standard/Batch/Flex/Fast และ long-context threshold
-4. ตรวจ effort/pro/ultra และ Codex configuration ที่รองรับ
+4. ตรวจ effort/pro/ultra, Codex configuration และ compatibility ของ endpoint/tools
 5. รันตัวอย่าง API กับ SDK ปัจจุบัน
 6. อย่าแทนชื่อรุ่นแบบ search-and-replace; ทบทวนบทบาทและ workflow ใหม่
 7. ระบุวันที่อัปเดตทุกครั้ง

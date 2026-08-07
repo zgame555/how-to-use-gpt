@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="GPT Field Guide ภาษาไทย: เลือก Sol, Terra และ Luna ให้เหมาะกับความเสี่ยง พร้อม flow, eval และ API routing" />
+    <title>GPT Field Guide — เลือกให้ถูก แล้วปล่อยให้ GPT คิด</title>
+    <link rel="icon" href="assets/gpt-mark.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+
+    <header class="site-header">
+      <div class="shell nav-wrap">
+        <a class="brand" href="#top" aria-label="GPT Field Guide หน้าหลัก">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <span><strong>GPT</strong><small>FIELD GUIDE / 002</small></span>
+        </a>
+        <nav class="top-nav" aria-label="เมนูหลัก">
+          <a href="#models">Models</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#routing">API</a>
+          <a class="readme-link" href="README.md">อ่านฉบับเต็ม ↗</a>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="สลับโหมดสี">
+            <span aria-hidden="true">◐</span><span class="theme-label">โหมดกลางคืน</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="reading-progress" aria-hidden="true"><span data-progress></span></div>
+
+    <main id="main-content">
+      <section class="hero shell" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy reveal">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> OPENAI FIELD NOTE / UPDATED 08.08.26</p>
+          <h1 id="hero-title">เลือกให้ถูก<br /><em>แล้วปล่อยให้ GPT คิด</em></h1>
+          <p class="hero-lede">Field guide สำหรับเลือกโมเดล จัดระดับ reasoning และออกแบบ flow ที่วัดผลได้ ตั้งแต่แชตแรกจนถึง production router</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#models">ดูทีมโมเดล <span aria-hidden="true">↘</span></a>
+            <a class="button button-quiet" href="README.md">อ่านคู่มือเต็ม <span aria-hidden="true">⌘↗</span></a>
+          </div>
+          <div class="hero-meta">
+            <span><strong>17</strong> บทใน README</span><span class="meta-rule" aria-hidden="true"></span><span><strong>4</strong> flow diagrams</span>
+          </div>
+          <div class="chat-prompt" aria-label="ตัวอย่างคำถามสำหรับ GPT Field Guide">
+            <span class="prompt-avatar" aria-hidden="true">✦</span>
+            <span><small>ถาม GPT Field Guide</small><strong>“งานนี้ควรเริ่มจากโมเดลไหน?”</strong></span>
+            <span class="prompt-arrow" aria-hidden="true">↗</span>
+          </div>
+        </div>
+
+        <div class="signal-board reveal delay-1" aria-label="แผงเลือกโมเดล GPT-5.6">
+          <div class="board-top"><span class="live-dot"></span><span>MODEL ROUTER / LIVE</span><span class="board-code">GPT-5.6</span></div>
+          <div class="board-grid" aria-hidden="true"></div>
+          <div class="board-route">
+            <span class="route-label">งานเข้า</span><span class="route-line"></span><span class="route-label">ความเสี่ยง</span><span class="route-line route-line-short"></span><span class="route-chip">ROUTE</span>
+          </div>
+          <div class="model-stack">
+            <button class="model-row model-sol is-selected" type="button" data-model="sol"><span class="model-pulse"></span><span class="model-name">SOL</span><span class="model-role">frontier / judgment</span><span class="model-price">$5 · $30</span></button>
+            <button class="model-row" type="button" data-model="terra"><span class="model-pulse"></span><span class="model-name">TERRA</span><span class="model-role">workhorse / balance</span><span class="model-price">$2 · $12</span></button>
+            <button class="model-row" type="button" data-model="luna"><span class="model-pulse"></span><span class="model-name">LUNA</span><span class="model-role">volume / repeatable</span><span class="model-price">$0.2 · $1.2</span></button>
+          </div>
+          <div class="board-readout"><span class="readout-key">CURRENT SIGNAL</span><strong data-model-detail>งานกำกวม / ผลกระทบสูง → ใช้ Sol</strong><span class="readout-status">● READY TO EVALUATE</span></div>
+        </div>
+      </section>
+
+      <section class="principle-band" aria-label="หลักการหลัก">
+        <div class="shell principle-grid">
+          <div class="principle-label">THE OPERATING PRINCIPLE <span>↓</span></div>
+          <p><strong>เริ่มจากคุณภาพ</strong> สร้าง baseline ด้วยรุ่นที่เก่ง → วัดกับงานจริง → ลดต้นทุนเมื่อผลยังผ่านเกณฑ์</p>
+          <div class="principle-number">02<span>/08</span></div>
+        </div>
+      </section>
+
+      <div class="shell page-layout">
+        <aside class="side-rail" aria-label="สารบัญ Field Guide">
+          <div class="rail-sticky">
+            <p class="rail-kicker">ON THIS PAGE</p>
+            <nav class="toc">
+              <a class="active" href="#models"><span>01</span> ทีมโมเดล</a>
+              <a href="#choose"><span>02</span> เลือกใน 30 วิ</a>
+              <a href="#control"><span>03</span> Control panel</a>
+              <a href="#workflow"><span>04</span> Workflow</a>
+              <a href="#routing"><span>05</span> API routing</a>
+              <a href="#eval"><span>06</span> Evals</a>
+              <a href="#safety"><span>07</span> Safety</a>
+              <a href="#cheatsheet"><span>08</span> Cheat sheet</a>
+            </nav>
+            <div class="rail-note"><span class="rail-note-icon" aria-hidden="true">✦</span><p><strong>กฎทอง</strong><br />วัดก่อนลดรุ่น</p></div>
+          </div>
+        </aside>
+
+        <article class="guide-content">
+          <section class="guide-section" id="models" aria-labelledby="models-title">
+            <div class="section-marker"><span>01</span><i></i></div>
+            <p class="section-kicker">THE MODEL ROOM</p>
+            <h2 id="models-title">สามรุ่น<br /><span>สามหน้าที่</span></h2>
+            <p class="lead">Sol, Terra และ Luna อยู่บนแกนเดียวกัน: คุณภาพ ↔ ความเร็ว ↔ ต้นทุน เลือกตามความเสียหายของความผิดพลาด ไม่ใช่ตามชื่อที่ดูแพงที่สุด</p>
+
+            <div class="model-cards">
+              <article class="model-card sol-card"><div class="card-index">01 / FRONTIER</div><div class="card-orbit">S</div><h3>GPT-5.6 Sol</h3><p>งานกำกวม ซับซ้อน มูลค่าสูง ต้องใช้ judgment, planning และ polish</p><div class="card-foot"><code>$5 input</code><code>$30 output</code></div></article>
+              <article class="model-card terra-card"><div class="card-index">02 / WORKHORSE</div><div class="card-orbit">T</div><h3>GPT-5.6 Terra</h3><p>งานทั่วไปที่ต้อง reasoning และ tools แต่ไม่ต้องใช้ความลึกสูงสุด</p><div class="card-foot"><code>$2 input</code><code>$12 output</code></div></article>
+              <article class="model-card luna-card"><div class="card-index">03 / VOLUME</div><div class="card-orbit">L</div><h3>GPT-5.6 Luna</h3><p>โจทย์ชัด ซ้ำ วัดผลได้ เช่น extraction, classification และ transform</p><div class="card-foot"><code>$0.2 input</code><code>$1.2 output</code></div></article>
+            </div>
+
+            <div class="context-strip"><span class="strip-label">SHARED CAPACITY</span><strong>1.05M</strong><span>context window</span><span class="strip-divider"></span><strong>128K</strong><span>max output</span><span class="strip-divider"></span><strong>272K</strong><span>long-context threshold</span></div>
+            <aside class="callout callout-orange"><span class="callout-icon" aria-hidden="true">!</span><p><strong>จำให้แม่น:</strong> `gpt-5.6` เป็น alias ที่ route ไป Sol ไม่ใช่ตัวกลางของตระกูล รายละเอียดราคาและ availability เปลี่ยนได้ ให้ตรวจ model catalog ก่อน production</p></aside>
+          </section>
+
+          <section class="guide-section" id="choose" aria-labelledby="choose-title">
+            <div class="section-marker"><span>02</span><i></i></div>
+            <p class="section-kicker">THE 30-SECOND DECISION</p>
+            <h2 id="choose-title">เริ่มจากคำถาม<br /><span>ไม่ใช่ชื่อรุ่น</span></h2>
+            <p>ถามเรื่องความเสียหาย ความกำกวม และความสามารถในการตรวจผล แล้วค่อยเลือกโมเดล</p>
+
+            <figure class="diagram-card dark-diagram"><img src="assets/gpt-model-flow.svg" alt="แผนภาพการเลือกโมเดลจากความเสี่ยงไปยัง Sol, Terra หรือลูน่า แล้วตรวจด้วย eval" /><figcaption><span>FIG. 01</span> เลือกจาก risk → route → evaluate ไม่ใช่จากความเคยชิน</figcaption></figure>
+
+            <div class="decision-grid">
+              <div><span>01</span><strong>พลาดแล้วเจ็บไหม?</strong><p>เงิน, auth, data migration, production incident → Sol</p></div>
+              <div><span>02</span><strong>ต้องตัดสินใจหลายชั้นไหม?</strong><p>มี trade-off หรือ root cause ยังไม่ชัด → Sol</p></div>
+              <div><span>03</span><strong>งานทั่วไปที่ต้องใช้ tools?</strong><p>อ่านบริบท, เขียนโค้ด, ต่อระบบ → Terra</p></div>
+              <div><span>04</span><strong>งานชัดและทำซ้ำเยอะ?</strong><p>schema ชัด, validate อัตโนมัติได้ → ทดลอง Luna</p></div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="control" aria-labelledby="control-title">
+            <div class="section-marker"><span>03</span><i></i></div>
+            <p class="section-kicker">THE CONTROL PANEL</p>
+            <h2 id="control-title">สามปุ่มที่คนชอบ<br /><span>เอามาปนกัน</span></h2>
+            <p class="lead">Model คือความสามารถ, effort คือความลึกในการคิด, verbosity คือความยาวคำตอบ แยกสามแกนนี้ก่อนแก้ปัญหา</p>
+
+            <div class="control-table" role="list" aria-label="สามตัวควบคุมหลัก">
+              <div class="control-row" role="listitem"><span class="control-number coral">01</span><div><strong>Model</strong><p>Sol / Terra / Luna — เลือกเพดานความสามารถและต้นทุน</p></div><code>gpt-5.6-terra</code></div>
+              <div class="control-row" role="listitem"><span class="control-number cyan">02</span><div><strong>Reasoning effort</strong><p>none → low → medium → high → xhigh → max</p></div><code>effort: medium</code></div>
+              <div class="control-row" role="listitem"><span class="control-number lime">03</span><div><strong>Verbosity</strong><p>low / medium / high — คุมรายละเอียด ไม่ได้คุมความลึก</p></div><code>verbosity: low</code></div>
+            </div>
+
+            <h3 class="subheading">สลับตามพื้นผิวที่ใช้</h3>
+            <div class="surface-grid">
+              <div class="surface-card"><span>CODEX CLI</span><code>codex --model gpt-5.6-terra</code><button class="copy-button" type="button" data-copy="codex --model gpt-5.6-terra">copy</button><p>ใน session ใช้ <code>/model</code> ได้</p></div>
+              <div class="surface-card"><span>CODEX CONFIG</span><code>model = "gpt-5.6-terra"</code><button class="copy-button" type="button" data-copy='model = "gpt-5.6-terra"'>copy</button><p>ตั้งค่าใน <code>~/.codex/config.toml</code></p></div>
+              <div class="surface-card"><span>RESPONSES API</span><code>reasoning: { effort: "medium" }</code><button class="copy-button" type="button" data-copy='reasoning={"effort":"medium"}'>copy</button><p>เหมาะกับ agent และ tool workflows</p></div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="workflow" aria-labelledby="workflow-title">
+            <div class="section-marker"><span>04</span><i></i></div>
+            <p class="section-kicker">THE DAILY LOOP</p>
+            <h2 id="workflow-title">จากโจทย์<br /><span>ไปถึงหลักฐาน</span></h2>
+            <p class="lead">โมเดลที่ดีขึ้นไม่ได้แทน workflow ที่ดี ขั้นตอนที่สำคัญที่สุดคือ Define และ Verify</p>
+
+            <figure class="diagram-card"><img src="assets/gpt-agent-loop.svg" alt="แผนภาพ workflow จาก Define, Explore, Plan, Execute, Verify, Review และย้อนกลับเมื่อไม่ผ่าน" /><figcaption><span>FIG. 02</span> Agent loop ที่มี verification เป็นประตู ไม่ใช่แค่ข้อความสุดท้าย</figcaption></figure>
+
+            <div class="phase-list">
+              <div class="phase-item"><span>01</span><div><strong>Define</strong><p>กำหนด outcome, constraints, invariants และ approval boundary</p></div><em>Sol / Terra</em></div>
+              <div class="phase-item"><span>02</span><div><strong>Explore</strong><p>อ่านเส้นทางจริง หา source, logs, tests และ dependency</p></div><em>Terra / Luna agents</em></div>
+              <div class="phase-item"><span>03</span><div><strong>Plan</strong><p>เปรียบเทียบ trade-off ให้พอดีกับขอบเขต ไม่ over-engineer</p></div><em>Sol</em></div>
+              <div class="phase-item"><span>04</span><div><strong>Execute</strong><p>ทำ diff เล็ก แยก commit และคุมไฟล์ที่แตะ</p></div><em>Terra</em></div>
+              <div class="phase-item"><span>05</span><div><strong>Verify</strong><p>test, lint, typecheck, build, preview หรือ source check</p></div><em>tools</em></div>
+              <div class="phase-item"><span>06</span><div><strong>Review</strong><p>ตรวจความเสี่ยงรวมและสิ่งที่ยังพิสูจน์ไม่ได้</p></div><em>Sol</em></div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="routing" aria-labelledby="routing-title">
+            <div class="section-marker"><span>05</span><i></i></div>
+            <p class="section-kicker">PRODUCTION ROUTING</p>
+            <h2 id="routing-title">ให้ router<br /><span>ตัดสินใจเป็นชั้น ๆ</span></h2>
+            <p>อย่า route จากคำว่า “ยาก” ใน prompt อย่างเดียว ให้ workload มาจาก business flow ที่รู้ล่วงหน้า แล้วตรวจผลก่อน side effect</p>
+
+            <div class="router-map">
+              <div class="router-node router-input"><span>01</span><strong>Request</strong><small>business flow</small></div>
+              <div class="router-arrow">classify <b>→</b></div>
+              <div class="router-node router-classify"><span>02</span><strong>Risk class</strong><small>critical / general / repeatable</small></div>
+              <div class="router-arrow">route <b>→</b></div>
+              <div class="router-node router-model"><span>03</span><strong>Model</strong><small>Sol / Terra / Luna</small></div>
+              <div class="router-arrow">validate <b>→</b></div>
+              <div class="router-node router-verify"><span>04</span><strong>Evidence</strong><small>schema / rule / source</small></div>
+              <div class="router-arrow">approve <b>→</b></div>
+              <div class="router-node router-out"><span>05</span><strong>Accept</strong><small>or human review</small></div>
+            </div>
+
+            <div class="api-card"><div class="code-heading"><span>MINIMAL ROUTER POLICY</span><button class="copy-button" type="button" data-copy='{"critical":"gpt-5.6-sol","general":"gpt-5.6-terra","repeatable":"gpt-5.6-luna"}'>copy</button></div><pre><code><span class="code-key">critical</span>   → <span class="code-string">gpt-5.6-sol</span>   + high reasoning
+<span class="code-key">general</span>    → <span class="code-string">gpt-5.6-terra</span> + medium reasoning
+<span class="code-key">repeatable</span> → <span class="code-string">gpt-5.6-luna</span>  + low reasoning
+
+output → schema → business rule → source check
+fail   → stronger retry → human review</code></pre></div>
+          </section>
+
+          <section class="guide-section" id="eval" aria-labelledby="eval-title">
+            <div class="section-marker"><span>06</span><i></i></div>
+            <p class="section-kicker">QUALITY LOOP</p>
+            <h2 id="eval-title">ลดต้นทุน<br /><span>หลังวัดแล้วเท่านั้น</span></h2>
+            <p class="lead">เริ่ม Sol เพื่อสร้าง baseline จากนั้นลอง Terra และ Luna บน eval set เดิม เลือกตัวที่ถูกที่สุดที่ยังผ่าน accuracy target</p>
+
+            <div class="eval-loop">
+              <div class="eval-step active"><span>01</span><strong>Target</strong><small>กำหนดความแม่นที่ production รับได้</small></div>
+              <div class="eval-connector">→</div>
+              <div class="eval-step"><span>02</span><strong>Baseline</strong><small>Sol + effort ที่พอให้ผ่าน</small></div>
+              <div class="eval-connector">→</div>
+              <div class="eval-step"><span>03</span><strong>Compare</strong><small>เทียบ Terra / Luna / effort ต่ำลง</small></div>
+              <div class="eval-connector">→</div>
+              <div class="eval-step"><span>04</span><strong>Monitor</strong><small>quality + latency + cost/success</small></div>
+            </div>
+            <aside class="callout callout-mint"><span class="callout-icon" aria-hidden="true">↺</span><p><strong>ทุก failure คือข้อมูล:</strong> เพิ่มเคสที่พังเข้า regression suite แล้วรันใหม่ทุกครั้งที่เปลี่ยน model, prompt, tool หรือ retrieval</p></aside>
+          </section>
+
+          <section class="guide-section" id="safety" aria-labelledby="safety-title">
+            <div class="section-marker"><span>07</span><i></i></div>
+            <p class="section-kicker">SAFETY GATES</p>
+            <h2 id="safety-title">โมเดลไม่ใช่<br /><span>ผู้อนุมัติการกระทำ</span></h2>
+            <p>เงิน, auth, data migration, production deploy และข้อมูลอ่อนไหวต้องมีชั้นป้องกันเพิ่ม แม้ใช้ Sol ก็ตาม</p>
+            <div class="safety-grid">
+              <div class="safety-card safety-high"><span>HIGH IMPACT</span><strong>Human approval</strong><p>แยก propose ออกจาก execute และหยุดก่อน side effect</p></div>
+              <div class="safety-card"><span>DETERMINISTIC</span><strong>Validation</strong><p>schema, business rule, test และ source check ต้องผ่าน</p></div>
+              <div class="safety-card"><span>LEAST PRIVILEGE</span><strong>Sandbox</strong><p>ให้สิทธิ์เท่าที่จำเป็น ไม่ส่ง secret และจำกัด tool/command</p></div>
+              <div class="safety-card"><span>RECOVERABLE</span><strong>Audit + rollback</strong><p>idempotency, audit log, dry run และ recovery plan</p></div>
+            </div>
+          </section>
+
+          <section class="guide-section" id="cheatsheet" aria-labelledby="cheatsheet-title">
+            <div class="section-marker"><span>08</span><i></i></div>
+            <p class="section-kicker">KEEP THIS NEARBY</p>
+            <h2 id="cheatsheet-title">Cheat sheet<br /><span>ก่อนเริ่มงานทุกครั้ง</span></h2>
+            <div class="cheat-grid">
+              <div class="cheat-item"><code>Sol</code><span>กำกวม / เสี่ยง / ต้องตัดสินใจ</span></div>
+              <div class="cheat-item"><code>Terra</code><span>งานทั่วไป + tools + context</span></div>
+              <div class="cheat-item"><code>Luna</code><span>ชัด / ซ้ำ / volume สูง</span></div>
+              <div class="cheat-item"><code>effort</code><span>เพิ่มความลึกก่อนเปลี่ยนรุ่น</span></div>
+              <div class="cheat-item"><code>verbosity</code><span>คุมความยาว ไม่ใช่ความฉลาด</span></div>
+              <div class="cheat-item"><code>eval</code><span>วัดก่อนลดต้นทุน</span></div>
+              <div class="cheat-item"><code>approval</code><span>หยุดก่อน side effect</span></div>
+              <div class="cheat-item"><code>README.md</code><span>รายละเอียด 17 บท + sources</span></div>
+            </div>
+            <div class="next-step"><div><span class="mini-label">YOUR NEXT MOVE</span><h3>อ่าน flow แล้วลงมือกับงานจริง</h3><p>ใช้หน้าเว็บนี้เป็นแผนที่ แล้วเปิด README เมื่ออยากลงรายละเอียด API, eval, cost และกรณี production</p></div><a class="button button-primary" href="README.md">เปิดคู่มือเต็ม ↗</a></div>
+          </section>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-grid">
+        <div><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">G</span><span><strong>GPT</strong><small>FIELD GUIDE / 002</small></span></a><p>คู่มือภาษาไทยสำหรับเลือกโมเดลให้เหมาะกับความเสี่ยง แล้วตรวจผลด้วยหลักฐาน</p></div>
+        <div class="footer-col"><span>OFFICIAL DOCS</span><a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.6" target="_blank" rel="noreferrer">Model guidance ↗</a><a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noreferrer">API pricing ↗</a></div>
+        <div class="footer-col"><span>READ NEXT</span><a href="#models">เริ่มจาก models ↑</a><a href="#cheatsheet">Cheat sheet ↑</a></div>
+      </div>
+      <div class="shell footer-bottom"><span>MAKE THE FAILURE VISIBLE</span><span>gpt field guide / 2026</span></div>
+    </footer>
+
+    <div class="toast" role="status" aria-live="polite" data-toast>คัดลอกแล้ว</div>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+  <title id="title">GPT agent workflow loop</title>
+  <desc id="desc">A six-step workflow from Define through Explore, Plan, Execute, Verify, and Review, with a retry loop back to Explore when verification fails.</desc>
+  <defs>
+    <pattern id="paper-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#d8d3c8" stroke-width="1" opacity=".56"/>
+    </pattern>
+    <marker id="arrow-loop" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#ec654d"/>
+    </marker>
+    <style>
+      .mono{font:11px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+      .label{font:600 15px 'IBM Plex Sans Thai',sans-serif}
+      .small{font:12px 'IBM Plex Sans Thai',sans-serif}
+    </style>
+  </defs>
+  <rect width="900" height="360" fill="#fffdf8"/>
+  <rect width="900" height="360" fill="url(#paper-grid)"/>
+  <text x="34" y="38" fill="#637279" class="mono">FIG. 02 / THE DAILY LOOP</text>
+  <text x="866" y="38" text-anchor="end" fill="#b64435" class="mono">EVIDENCE FIRST</text>
+
+  <path d="M126 154H166M260 154H300M394 154H434M528 154H568M662 154H702" fill="none" stroke="#b9b6ad" stroke-width="2" marker-end="url(#arrow-loop)"/>
+
+  <g>
+    <rect x="34" y="106" width="92" height="96" fill="#f9eee7" stroke="#ec654d" stroke-width="2"/>
+    <text x="49" y="132" fill="#b64435" class="mono">01</text><text x="49" y="161" fill="#14222b" class="label">Define</text><text x="49" y="184" fill="#637279" class="small">outcome</text>
+  </g>
+  <g>
+    <rect x="168" y="106" width="92" height="96" fill="#fffdf8" stroke="#d4d0c6"/>
+    <text x="183" y="132" fill="#b64435" class="mono">02</text><text x="183" y="161" fill="#14222b" class="label">Explore</text><text x="183" y="184" fill="#637279" class="small">source / logs</text>
+  </g>
+  <g>
+    <rect x="302" y="106" width="92" height="96" fill="#fffdf8" stroke="#d4d0c6"/>
+    <text x="317" y="132" fill="#b64435" class="mono">03</text><text x="317" y="161" fill="#14222b" class="label">Plan</text><text x="317" y="184" fill="#637279" class="small">trade-offs</text>
+  </g>
+  <g>
+    <rect x="436" y="106" width="92" height="96" fill="#eef5dc" stroke="#b7d76b" stroke-width="2"/>
+    <text x="451" y="132" fill="#6b8f2e" class="mono">04</text><text x="451" y="161" fill="#14222b" class="label">Execute</text><text x="451" y="184" fill="#637279" class="small">small diff</text>
+  </g>
+  <g>
+    <rect x="570" y="106" width="92" height="96" fill="#e4f4f1" stroke="#36aebc" stroke-width="2"/>
+    <text x="585" y="132" fill="#257e88" class="mono">05</text><text x="585" y="161" fill="#14222b" class="label">Verify</text><text x="585" y="184" fill="#637279" class="small">tests / rules</text>
+  </g>
+  <g>
+    <rect x="704" y="106" width="132" height="96" fill="#fffdf8" stroke="#d4d0c6"/>
+    <text x="719" y="132" fill="#b64435" class="mono">06</text><text x="719" y="161" fill="#14222b" class="label">Review</text><text x="719" y="184" fill="#637279" class="small">evidence / risk</text>
+  </g>
+
+  <path d="M616 203V266H214V203" fill="none" stroke="#ec654d" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrow-loop)"/>
+  <text x="416" y="293" text-anchor="middle" fill="#b64435" class="mono">if verify fails → inspect, revise, run again</text>
+  <circle cx="616" cy="203" r="4" fill="#ec654d"/>
+  <circle cx="214" cy="203" r="4" fill="#ec654d"/>
+</svg>
